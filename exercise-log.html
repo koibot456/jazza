@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="運動記録">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>運動記録カレンダー</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#000000; --fg:#f2f2f7; --sub:#9a9aa0; --cell:#3a3a3c;
+  --jazz:rgb(248,204,209); --jazztext:#c0506a; --jazzon:#7a1840;
+  --run:rgb(194,226,210); --runtext:#3f8a68; --runon:#1f5c42;
+  --yoga:rgb(201,194,224); --yogatext:#6b5fa8; --yogaon:#3d3470;
+  --pt:rgb(246,192,209); --pttext:#a33d5e;
+  --calbtn:rgb(221,230,123);
+  --graphbtn:rgb(243,167,172);
+}
+html{color-scheme:dark}
+[hidden]{display:none !important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;display:flex;justify-content:center}
+.app{width:100%;max-width:480px;padding:16px 16px 90px}
+.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.head h1{font-size:20px;margin:0}
+.nav{background:var(--cell);color:var(--fg);border:0;border-radius:10px;width:40px;height:40px;font-size:18px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.wd{text-align:center;font-size:12px;color:var(--sub);padding:4px 0}
+.day{aspect-ratio:1;position:relative;cursor:pointer;user-select:none;border-radius:12px;overflow:hidden;background:var(--bg)}
+.day svg{position:absolute;inset:0;width:100%;height:100%}
+.day b{position:absolute;top:3px;left:5px;font-size:12px;font-weight:700;z-index:2;line-height:1}
+.day.today b{text-decoration:underline}
+.day.sel{outline:2px solid var(--fg);outline-offset:-2px}
+.sel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:18px 0 10px}
+.sel-label{font-size:14px;font-weight:700;margin-right:2px}
+.sumitem{display:flex;align-items:center;font-size:13px}
+.mk{position:relative;display:inline-block;width:16px;height:16px;margin-right:4px;border-radius:4px;overflow:hidden;flex-shrink:0}
+.acts{display:flex;gap:6px}
+.act{border:2px solid;border-radius:10px;padding:12px 0;font-size:12px;font-weight:700;cursor:pointer;background:transparent;white-space:nowrap;min-width:0}
+.range-btns{display:flex;gap:6px;margin-bottom:14px}
+.range-btn{flex:1;padding:8px 0;border:2px solid var(--cell);border-radius:10px;background:transparent;color:var(--fg);font-size:13px;font-weight:700;cursor:pointer}
+.range-btn.on{border-color:var(--fg);background:var(--cell)}
+.range-btn[data-range="all"].on{border-color:rgb(221,230,123);background:rgb(221,230,123);color:#1c1c1e}
+.range-btn[data-range="year"].on{border-color:rgb(243,167,172);background:rgb(243,167,172);color:#1c1c1e}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin-bottom:12px}
+.legend div{display:flex;align-items:center}
+.plotwrap{display:flex;gap:6px}
+.axis{height:200px;display:flex;flex-direction:column;justify-content:space-between;font-size:10px;color:var(--sub);text-align:right;width:20px;line-height:1}
+.plot{flex:1;position:relative;height:200px;display:flex;align-items:flex-end;border-bottom:1px solid var(--sub);gap:4px}
+.plot .gl{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--cell)}
+.grp{flex:1;display:flex;align-items:flex-end;gap:1px;height:100%;position:relative;z-index:1}
+.grp i{flex:1;border-radius:2px 2px 0 0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.mlabels{display:flex;margin:6px 0 0 26px;font-size:11px;color:var(--sub);gap:4px}
+.mlabels span{flex:1;text-align:center}
+.ytot{display:flex;flex-wrap:nowrap;gap:6px 10px;margin-top:28px;font-size:clamp(11px,3.2vw,22px);font-weight:700;align-items:center;overflow:hidden}
+.ytot div{display:flex;align-items:center;white-space:nowrap}
+.ytot .mk{width:clamp(14px,3.8vw,26px);height:clamp(14px,3.8vw,26px);margin-right:5px;border-radius:6px;flex-shrink:0}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--bg);border-top:1px solid var(--cell);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs .in{display:flex;width:100%;max-width:480px;gap:8px;padding:8px}
+.tabs button{flex:1;padding:14px 0;border:2px solid var(--cell);border-radius:12px;background:transparent;color:var(--fg);font-weight:700;font-size:14px;cursor:pointer}
+.tabs button.on#tabCal{background:var(--calbtn);color:#1c1c1e}
+.tabs button.on#tabChart{background:var(--graphbtn);color:#1c1c1e}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="head">
+    <button class="nav" id="prev" aria-label="前へ">‹</button>
+    <h1 id="title"></h1>
+    <button class="nav" id="next" aria-label="次へ">›</button>
+  </div>
+  <section id="calTab">
+    <div class="grid" id="wds"></div>
+    <div class="grid" id="days"></div>
+    <div class="sel-row" id="selrow"></div>
+    <div class="acts" id="acts"></div>
+  </section>
+  <section id="chartTab" hidden>
+    <div class="range-btns" id="rangeBtns">
+      <button class="range-btn" data-range="all">全期間</button>
+      <button class="range-btn on" data-range="year">年間（1月〜12月）</button>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="plotwrap">
+      <div class="axis" id="axis"></div>
+      <div class="plot" id="plot"></div>
+    </div>
+    <div class="mlabels" id="mlabels"></div>
+    <div class="ytot" id="ytot"></div>
+  </section>
+</div>
+<nav class="tabs"><div class="in">
+  <button id="tabCal" class="on">カレンダー</button>
+  <button id="tabChart">グラフ</button>
+</div></nav>
+<script>
+const ACTS=[
+  {id:"jazzercise",name:"JAZZERCISE",color:"var(--jazz)",text:"var(--jazztext)",on:"var(--jazzon)",flex:2},
+  {id:"pt",name:"PT",color:"var(--pt)",text:"var(--pttext)",on:"#fff",flex:1},
+  {id:"running",name:"run",color:"var(--run)",text:"var(--runtext)",on:"var(--runon)",flex:2},
+  {id:"yoga",name:"Yoga",color:"var(--yoga)",text:"var(--yogatext)",on:"var(--yogaon)",flex:2}
+];
+const KEY="exerciseRecords";
+let records={};
+try{ records=JSON.parse(localStorage.getItem(KEY)||"{}"); }catch(e){ records={}; }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(records)); }catch(e){} }
+
+const pad=n=>String(n).padStart(2,"0");
+const keyOf=(y,m,d)=>y+"-"+pad(m+1)+"-"+pad(d);
+const now=new Date();
+const todayKey=keyOf(now.getFullYear(),now.getMonth(),now.getDate());
+let selected=todayKey;
+let active=new Set();
+let cur=new Date(now.getFullYear(),now.getMonth(),1);
+let tab="cal";
+let chartRange="year";
+
+function mk(color){
+  return '<span class="mk" style="background:'+color+'"></span>';
+}
+
+function ybox(done){
+  const C="var(--cell)";
+  const top=done.includes("pt")?"var(--pt)":done.includes("jazzercise")?"var(--jazz)":C;
+  const r=(y,h,f)=>'<rect x="1.5" y="'+y+'" width="97" height="'+h+'" rx="5" style="fill:'+f+'"/>';
+  return '<svg viewBox="0 0 100 100" preserveAspectRatio="none">'
+    +r(1.5,47,top)
+    +r(51.5,22,done.includes("running")?"var(--run)":C)
+    +r(76.5,22,done.includes("yoga")?"var(--yoga)":C)+'</svg>';
+}
+
+function applyToggle(id,k){
+  const set=new Set(records[k]||[]);
+  if(id==="jazzercise"){
+    if(set.has("jazzercise")||set.has("pt")){ set.delete("jazzercise"); set.delete("pt"); }
+    else set.add("jazzercise");
+  }else if(id==="pt"){
+    if(set.has("pt")) set.delete("pt"); else { set.add("pt"); set.delete("jazzercise"); }
+  }else{
+    set.has(id)?set.delete(id):set.add(id);
+  }
+  if(set.size) records[k]=[...set]; else delete records[k];
+  save();
+}
+
+function getYearMonths(y){
+  return Array.from({length:12},(_,i)=>({y:y,m:i,label:(i+1)+"月"}));
+}
+
+function getActiveMonths(){
+  const keys=Object.keys(records).filter(k=>records[k]&&records[k].length>0).sort();
+  if(!keys.length) return [];
+  const start=new Date(keys[0].slice(0,7)+"-01");
+  const end=new Date(keys[keys.length-1].slice(0,7)+"-01");
+  const months=[];
+  const curM=new Date(start);
+  while(curM<=end){
+    months.push({y:curM.getFullYear(),m:curM.getMonth(),label:(curM.getMonth()+1)+"月"});
+    curM.setMonth(curM.getMonth()+1);
+  }
+  return months;
+}
+
+function getChartMonths(){
+  if(chartRange==="year") return getYearMonths(cur.getFullYear());
+  return getActiveMonths();
+}
+
+function countsForMonth(y,m){
+  const o={jazzercise:0,pt:0,running:0,yoga:0};
+  const dim=new Date(y,m+1,0).getDate();
+  for(let d=1;d<=dim;d++){
+    const k=keyOf(y,m,d);
+    const done=records[k]||[];
+    if(done.includes("jazzercise")||done.includes("pt")) o.jazzercise++;
+    if(done.includes("pt")) o.pt++;
+    if(done.includes("running")) o.running++;
+    if(done.includes("yoga")) o.yoga++;
+  }
+  return o;
+}
+
+function render(){
+  const y=cur.getFullYear(), m=cur.getMonth();
+  document.getElementById("title").textContent=tab==="cal"?y+"年"+(m+1)+"月":y+"年";
+
+  const wds=document.getElementById("wds"); wds.innerHTML="";
+  ["日","月","火","水","木","金","土"].forEach(w=>{
+    const d=document.createElement("div"); d.className="wd"; d.textContent=w; wds.appendChild(d);
+  });
+  const days=document.getElementById("days"); days.innerHTML="";
+  const lead=new Date(y,m,1).getDay();
+  const n=new Date(y,m+1,0).getDate();
+  for(let i=0;i<lead;i++) days.appendChild(document.createElement("div"));
+  for(let d=1;d<=n;d++){
+    const k=keyOf(y,m,d);
+    const el=document.createElement("div");
+    el.className="day"+(k===todayKey?" today":"")+(k===selected?" sel":"");
+    el.innerHTML=ybox(records[k]||[])+"<b>"+d+"</b>";
+    el.onclick=(e)=>{ 
+      selected=k;
+      const pctY=e.offsetY/el.offsetHeight;
+      let tapAct=null;
+      if(pctY<0.5){
+        tapAct="jazzercise";
+      }else if(pctY<0.75){
+        tapAct="running";
+      }else{
+        tapAct="yoga";
+      }
+      active=new Set([tapAct]);
+      applyToggle(tapAct,k);
+      render(); 
+    };
+    days.appendChild(el);
+  }
+
+  const counts=countsForMonth(y,m);
+  const totalDays=(counts.jazzercise||0)+(counts.pt||0);
+  const [,sm,sd]=selected.split("-").map(Number);
+  let html='<div class="sel-label">'+sm+"月"+sd+"日"+(selected===todayKey?"（今日）":"")+"</div>";
+  ACTS.forEach(a=>{ html+='<div class="sumitem">'+mk(a.color)+(counts[a.id]||0)+"日</div>"; });
+  html+='<div class="sumitem" style="font-weight:700;color:var(--fg);margin-left:auto">total '+totalDays+"日</div>";
+  document.getElementById("selrow").innerHTML=html;
+
+  const acts=document.getElementById("acts"); acts.innerHTML="";
+  const doneSel=records[selected]||[];
+  ACTS.forEach(a=>{
+    let on=doneSel.includes(a.id), bg=a.color, fg=a.on, bd=a.color;
+    if(a.id==="jazzercise"){
+      on=doneSel.includes("jazzercise")||doneSel.includes("pt");
+      if(doneSel.includes("pt")){ bg="var(--pt)"; fg="var(--pttext)"; bd="var(--pt)"; }
+    }
+    const b=document.createElement("button");
+    b.className="act"; b.textContent=a.name;
+    b.style.flex=a.flex+" 1 0";
+    b.style.borderColor=bd;
+    b.style.background=on?bg:"transparent";
+    b.style.color=on?fg:a.text;
+    if(active.has(a.id)){
+      b.style.outline="2px solid "+bd;
+      b.style.outlineOffset="2px";
+    }else{
+      b.style.outline="none";
+      b.style.outlineOffset="0";
+    }
+    b.onclick=()=>{ 
+      active=new Set([a.id]); 
+      applyToggle(a.id,selected); 
+      render(); 
+    };
+    acts.appendChild(b);
+  });
+
+  const months=getChartMonths();
+  document.querySelectorAll(".range-btn").forEach(btn=>{
+    btn.className=btn.dataset.range===chartRange?"range-btn on":"range-btn";
+  });
+  if(months.length===0){
+    document.getElementById("legend").innerHTML="";
+    document.getElementById("axis").innerHTML="";
+    document.getElementById("plot").innerHTML='<div style="height:200px;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:14px;">まだ記録がありません</div>';
+    document.getElementById("mlabels").innerHTML="";
+    document.getElementById("ytot").innerHTML="";
+  }else{
+    const data=months.map(({y,m})=>countsForMonth(y,m));
+    let maxV=0;
+    data.forEach(o=>ACTS.forEach(a=>{ if(o[a.id]>maxV) maxV=o[a.id]; }));
+    const axisMax=Math.max(4,Math.ceil(maxV/2)*2);
+
+    document.getElementById("legend").innerHTML=ACTS.map(a=>'<div>'+mk(a.color)+a.name+'</div>').join("");
+    document.getElementById("axis").innerHTML='<span>'+axisMax+'</span><span>'+axisMax/2+'</span><span>0</span>';
+    document.getElementById("plot").innerHTML='<div class="gl" style="top:0"></div><div class="gl" style="top:50%"></div>'
+      +data.map(o=>'<div class="grp">'+ACTS.map(a=>'<i style="height:'+(o[a.id]/axisMax*100)+'%;background:'+a.color+'"></i>').join("")+'</div>').join("");
+    document.getElementById("mlabels").innerHTML=months.map(m=>'<span>'+m.label+'</span>').join("");
+
+    const jazzTotal=data.reduce((s,o)=>s+o.jazzercise,0);
+    const ptTotal=data.reduce((s,o)=>s+o.pt,0);
+    const runTotal=data.reduce((s,o)=>s+o.running,0);
+    const yogaTotal=data.reduce((s,o)=>s+o.yoga,0);
+    const jazzPtTotal=jazzTotal+ptTotal;
+
+    document.getElementById("ytot").innerHTML=
+      '<div style="display:flex;align-items:center;font-weight:700;color:var(--fg)">total: '+jazzPtTotal+'日</div>'
+      +ACTS.map(a=>{ 
+        let total=0;
+        if(a.id==="jazzercise") total=jazzTotal;
+        else if(a.id==="pt") total=ptTotal;
+        else if(a.id==="running") total=runTotal;
+        else if(a.id==="yoga") total=yogaTotal;
+        return '<div>'+mk(a.color)+total+'日</div>';
+      }).join("");
+  }
+
+  document.getElementById("calTab").hidden=tab!=="cal";
+  document.getElementById("chartTab").hidden=tab!=="chart";
+  document.getElementById("tabCal").className=tab==="cal"?"on":"";
+  document.getElementById("tabChart").className=tab==="chart"?"on":"";
+}
+function shift(dir){
+  active=new Set();
+  cur=tab==="cal"?new Date(cur.getFullYear(),cur.getMonth()+dir,1):new Date(cur.getFullYear()+dir,cur.getMonth(),1);
+  selected=keyOf(cur.getFullYear(),cur.getMonth(),1);
+  render();
+}
+document.getElementById("prev").onclick=()=>shift(-1);
+document.getElementById("next").onclick=()=>shift(1);
+document.getElementById("tabCal").onclick=()=>{tab="cal";render();};
+document.getElementById("tabChart").onclick=()=>{tab="chart";render();};
+
+document.querySelectorAll(".range-btn").forEach(btn=>{
+  btn.onclick=()=>{ chartRange=btn.dataset.range; render(); };
+});
+
+render();
+</script>
+
+</body>
+</html>
