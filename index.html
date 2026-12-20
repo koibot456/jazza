@@ -32,8 +32,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hi
 #calTab{flex:1;display:flex;flex-direction:column;gap:10px}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .wd{text-align:center;font-size:12px;color:var(--sub);padding:4px 0;flex-shrink:0}
-#days{flex:1;align-content:stretch}
-.day{height:100%;position:relative;cursor:pointer;user-select:none;border-radius:12px;overflow:hidden;background:var(--bg)}
+.day{aspect-ratio:1/1.05;position:relative;cursor:pointer;user-select:none;border-radius:12px;overflow:hidden;background:var(--bg)}
 .day svg{position:absolute;inset:0;width:100%;height:100%}
 .day b{position:absolute;top:3px;left:5px;font-size:12px;font-weight:700;z-index:2;line-height:1}
 .day.today b{text-decoration:underline}
@@ -192,14 +191,13 @@ function render(){
   document.getElementById("title").textContent=tab==="cal"?y+"年"+(m+1)+"月":y+"年";
 
   const wds=document.getElementById("wds"); wds.innerHTML="";
-  ["日","月","火","水","木","金","土"].forEach(w=>{
+  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(w=>{
     const d=document.createElement("div"); d.className="wd"; d.textContent=w; wds.appendChild(d);
   });
   const days=document.getElementById("days"); days.innerHTML="";
   const lead=new Date(y,m,1).getDay();
   const n=new Date(y,m+1,0).getDate();
   const rows=Math.ceil((lead+n)/7);
-  days.style.gridTemplateRows='repeat('+rows+',1fr)';
   for(let i=0;i<lead;i++) days.appendChild(document.createElement("div"));
   for(let d=1;d<=n;d++){
     const k=keyOf(y,m,d);
