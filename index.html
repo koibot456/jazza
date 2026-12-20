@@ -28,10 +28,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hi
 .app{width:100%;max-width:480px;height:100vh;height:100dvh;padding:2px 16px 0;display:flex;flex-direction:column;box-sizing:border-box}
 .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:0;flex-shrink:0;gap:8px}
 .head h1{font-size:14px;margin:0;flex:none;width:96px;text-align:center;white-space:nowrap}
-.head-spacer{width:28px;height:28px;flex-shrink:0}
 .nav-group{display:flex;gap:4px;align-items:center;justify-content:center;flex:1}
 .nav{background:var(--cell);color:var(--fg);border:0;border-radius:6px;width:28px;height:28px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.close-btn{background:transparent;color:var(--fg);border:1px solid var(--cell);border-radius:6px;width:28px;height:28px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 #calTab{flex:1;display:flex;flex-direction:column;gap:2px;min-height:0;overflow:hidden}
 #chartTab{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden;padding-top:6px}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
@@ -78,13 +76,11 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hi
 <body>
 <div class="app">
   <div class="head">
-    <div class="head-spacer"></div>
     <div class="nav-group">
       <button class="nav" id="prev" aria-label="前へ">‹</button>
       <h1 id="title"></h1>
       <button class="nav" id="next" aria-label="次へ">›</button>
     </div>
-    <button class="close-btn" id="closeBtn" aria-label="閉じる">×</button>
   </div>
   <section id="calTab">
     <div class="grid" id="wds"></div>
@@ -329,12 +325,6 @@ document.getElementById("next").onclick=()=>shift(1);
 document.getElementById("tabCal").onclick=()=>{tab="cal";render();};
 document.getElementById("tabChart").onclick=()=>{tab="chart";render();};
 
-// 閉じるボタン
-document.getElementById("closeBtn").onclick=()=>{
-  if(confirm("Safariを閉じますか？")){
-    window.location.href="x-web-search://";
-  }
-};
 
 document.querySelectorAll(".range-btn").forEach(btn=>{
   btn.onclick=()=>{ chartRange=btn.dataset.range; render(); };
