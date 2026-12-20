@@ -25,14 +25,15 @@
 html{color-scheme:dark}
 [hidden]{display:none !important}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;display:flex;justify-content:center}
-.app{width:100%;max-width:480px;padding:16px 16px 170px;display:flex;flex-direction:column;min-height:100dvh}
+.app{width:100%;max-width:480px;padding:16px 16px 90px;display:flex;flex-direction:column;min-height:100dvh}
 .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-shrink:0}
 .head h1{font-size:20px;margin:0}
 .nav{background:var(--cell);color:var(--fg);border:0;border-radius:10px;width:40px;height:40px;font-size:18px;cursor:pointer}
-#calTab{flex:1;display:flex;flex-direction:column;gap:10px}
+#calTab{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .wd{text-align:center;font-size:12px;color:var(--sub);padding:4px 0;flex-shrink:0}
-.day{aspect-ratio:1/1.6;position:relative;cursor:pointer;user-select:none;border-radius:12px;overflow:hidden;background:var(--bg)}
+#days{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;min-height:0;align-content:stretch}
+.day{height:100%;min-height:0;position:relative;cursor:pointer;user-select:none;border-radius:12px;overflow:hidden;background:var(--bg)}
 .day svg{position:absolute;inset:0;width:100%;height:100%}
 .day b{position:absolute;top:3px;left:5px;font-size:12px;font-weight:700;z-index:2;line-height:1}
 .day.today b{text-decoration:underline}
@@ -198,6 +199,7 @@ function render(){
   const lead=new Date(y,m,1).getDay();
   const n=new Date(y,m+1,0).getDate();
   const rows=Math.ceil((lead+n)/7);
+  days.style.gridTemplateRows='repeat('+rows+',1fr)';
   for(let i=0;i<lead;i++) days.appendChild(document.createElement("div"));
   for(let d=1;d<=n;d++){
     const k=keyOf(y,m,d);
