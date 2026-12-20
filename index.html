@@ -109,6 +109,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hi
     <button id="tabChart">グラフ</button>
   </div></nav>
 </div>
+<input type="file" id="importFile" accept=".json,application/json" style="display:none">
 <script>
 const ACTS=[
   {id:"jazzercise",name:"JAZZERCISE",color:"var(--jazz)",text:"var(--jazztext)",on:"var(--jazzon)",flex:2},
@@ -340,6 +341,44 @@ document.getElementById("tabChart").onclick=()=>{tab="chart";render();};
 document.querySelectorAll(".range-btn").forEach(btn=>{
   btn.onclick=()=>{ chartRange=btn.dataset.range; render(); };
 });
+
+// データ取り込み：画面上部の年月を2秒以内に5回タップ → records.json を選択。既存の記録がある日は上書きしない
+(function(){
+  const input=document.getElementById("importFile");
+  let taps=0, timer=null;
+  document.getElementById("title").addEventListener("click",()=>{
+    taps++;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{ taps=0; },2000);
+    if(taps>=5){ taps=0; input.value=""; input.click(); }
+  });
+  input.addEventListener("change",()=>{
+    const f=input.files&&input.files[0];
+    if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const data=JSON.parse(r.result);
+        const okKey=/^\d{4}-\d{2}-\d{2}$/;
+        const ids=ACTS.map(a=>a.id);
+        let added=0, skipped=0;
+        Object.keys(data).forEach(k=>{
+          const v=data[k];
+          if(!okKey.test(k)||!Array.isArray(v)) return;
+          const list=v.filter(x=>ids.includes(x));
+          if(!list.length) return;
+          if(records[k]&&records[k].length){ skipped++; }
+          else{ records[k]=list; added++; }
+        });
+        save(); render();
+        alert(added+"日分を取り込みました"+(skipped?"（既に記録がある"+skipped+"日はそのままです）":""));
+      }catch(e){
+        alert("取り込めませんでした。records.json を選んでください。");
+      }
+    };
+    r.readAsText(f);
+  });
+})();
 
 render();
 </script>
