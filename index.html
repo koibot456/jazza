@@ -42,8 +42,14 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hi
 .day.today b{text-decoration:underline}
 .day.sel{outline:2px solid var(--fg);outline-offset:-2px}
 .sel-row{display:flex;flex-wrap:wrap;align-items:center;gap:1px 6px;margin:0;flex-shrink:0}
-.sel-label{font-size:22px;font-weight:700;margin-right:4px}
-.sumitem{display:flex;align-items:center;font-size:20px}
+.sel-label{font-size:20px;font-weight:700;margin-right:2px;
+  display:inline-block;
+  transform:scaleX(0.8);         /* 横幅を80%に縮める（数値を小さくするほど細くなる） */
+  transform-origin:left center;  /* 左端を基準に縮める */}
+.sumitem{display:flex;align-items:center;font-size:20px;
+  transform:scaleX(0.8);         /* 横幅を80%に縮める */
+  transform-origin:left center;}
+  
 .mk{position:relative;display:inline-block;width:24px;height:24px;margin-right:6px;border-radius:6px;overflow:hidden;flex-shrink:0}
 .acts{display:flex;gap:6px;flex-shrink:0;width:100%;max-width:480px;box-sizing:border-box;padding:4px 10px 3px}
 .act{border:2px solid;border-radius:8px;padding:20px 0;font-size:12px;font-weight:700;cursor:pointer;background:transparent;white-space:nowrap;min-width:0}
@@ -64,6 +70,12 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hi
 .mlabels{display:flex;flex-shrink:0;margin:6px 0 0 26px;font-size:11px;color:var(--sub);gap:4px}
 .mlabels span{flex:1;text-align:center}
 .ytot{display:flex;flex-shrink:0;flex-wrap:nowrap;gap:6px 10px;margin:14px 0 10px;font-size:clamp(11px,3.2vw,22px);font-weight:700;align-items:center;overflow:hidden}
+.ytot > div{
+  display:inline-flex !important;
+  align-items:center;
+  transform:scaleX(1.0);
+  transform-origin:left center;
+}
 .ytot div{display:flex;align-items:center;white-space:nowrap}
 .ytot .mk{width:clamp(14px,3.8vw,26px);height:clamp(14px,3.8vw,26px);margin-right:5px;border-radius:6px;flex-shrink:0}
 .rlabel{flex-shrink:0;font-size:clamp(11px,3.2vw,22px);font-weight:700;margin:0 0 10px;white-space:nowrap;overflow:hidden}
