@@ -66,6 +66,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hi
 .ytot{display:flex;flex-shrink:0;flex-wrap:nowrap;gap:6px 10px;margin:14px 0 10px;font-size:clamp(11px,3.2vw,22px);font-weight:700;align-items:center;overflow:hidden}
 .ytot div{display:flex;align-items:center;white-space:nowrap}
 .ytot .mk{width:clamp(14px,3.8vw,26px);height:clamp(14px,3.8vw,26px);margin-right:5px;border-radius:6px;flex-shrink:0}
+.rlabel{flex-shrink:0;font-size:clamp(11px,3.2vw,22px);font-weight:700;margin:0 0 10px;white-space:nowrap;overflow:hidden}
 .tabs{flex-shrink:0;display:flex;flex-direction:column;align-items:center;background:var(--bg);border-top:1px solid var(--cell);padding-bottom:env(safe-area-inset-bottom,0px)}
 .tabs .in{display:flex;width:100%;max-width:480px;gap:8px;padding:1px 8px}
 .tabs button{flex:1;padding:20px 0;border:2px solid var(--cell);border-radius:10px;background:transparent;color:var(--fg);font-weight:700;font-size:13px;cursor:pointer}
@@ -99,6 +100,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hi
     </div>
     <div class="mlabels" id="mlabels"></div>
     <div class="ytot" id="ytot"></div>
+    <div class="rlabel" id="rlabel"></div>
   </section>
   <nav class="tabs">
     <div class="acts" id="acts"></div>
@@ -118,6 +120,7 @@ const KEY="exerciseRecords";
 let records={};
 try{ records=JSON.parse(localStorage.getItem(KEY)||"{}"); }catch(e){ records={}; }
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(records)); }catch(e){} }
+
 
 const pad=n=>String(n).padStart(2,"0");
 const keyOf=(y,m,d)=>y+"-"+pad(m+1)+"-"+pad(d);
@@ -278,8 +281,16 @@ function render(){
     document.getElementById("plot").innerHTML='<div style="height:100%;width:100%;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:14px;">まだ記録がありません</div>';
     document.getElementById("mlabels").innerHTML="";
     document.getElementById("ytot").innerHTML="";
+    document.getElementById("rlabel").textContent="";
   }else{
     const data=months.map(({y,m})=>countsForMonth(y,m));
+    if(chartRange==="year"){
+      document.getElementById("rlabel").textContent=cur.getFullYear()+"年";
+    }else{
+      const ks=Object.keys(records).filter(k=>records[k]&&records[k].length>0).sort();
+      const f=k=>{ const [yy,mm,dd]=k.split("-").map(Number); return yy+"年"+mm+"月"+dd+"日"; };
+      document.getElementById("rlabel").textContent=f(ks[0])+" 〜 "+f(ks[ks.length-1]);
+    }
     let maxV=0;
     data.forEach(o=>ACTS.forEach(a=>{ if(o[a.id]>maxV) maxV=o[a.id]; }));
     const axisMax=Math.max(4,Math.ceil(maxV/2)*2);
