@@ -27,8 +27,9 @@ html{color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;display:flex;justify-content:center;overflow:hidden}
 .app{width:100%;max-width:480px;height:100vh;height:100dvh;padding:2px 16px 0;display:flex;flex-direction:column;box-sizing:border-box}
 .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:0;flex-shrink:0;gap:8px}
-.head h1{font-size:14px;margin:0;flex:1;text-align:center}
-.nav-group{display:flex;gap:4px;align-items:center}
+.head h1{font-size:14px;margin:0;flex:none;width:96px;text-align:center;white-space:nowrap}
+.head-spacer{width:28px;height:28px;flex-shrink:0}
+.nav-group{display:flex;gap:4px;align-items:center;justify-content:center;flex:1}
 .nav{background:var(--cell);color:var(--fg);border:0;border-radius:6px;width:28px;height:28px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .close-btn{background:transparent;color:var(--fg);border:1px solid var(--cell);border-radius:6px;width:28px;height:28px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 #calTab{flex:1;display:flex;flex-direction:column;gap:2px;min-height:0;overflow:hidden}
@@ -76,11 +77,12 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hi
 <body>
 <div class="app">
   <div class="head">
+    <div class="head-spacer"></div>
     <div class="nav-group">
       <button class="nav" id="prev" aria-label="前へ">‹</button>
+      <h1 id="title"></h1>
       <button class="nav" id="next" aria-label="次へ">›</button>
     </div>
-    <h1 id="title"></h1>
     <button class="close-btn" id="closeBtn" aria-label="閉じる">×</button>
   </div>
   <section id="calTab">
@@ -200,7 +202,7 @@ function render(){
   document.getElementById("title").textContent=tab==="cal"?y+"年"+(m+1)+"月":y+"年";
 
   const wds=document.getElementById("wds"); wds.innerHTML="";
-  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(w=>{
+  ["日","月","火","水","木","金","土"].forEach(w=>{
     const d=document.createElement("div"); d.className="wd"; d.textContent=w; wds.appendChild(d);
   });
   const days=document.getElementById("days"); days.innerHTML="";
@@ -235,7 +237,7 @@ function render(){
   const counts=countsForMonth(y,m);
   const totalDays=(counts.jazzercise||0)+(counts.pt||0);
   const [,sm,sd]=selected.split("-").map(Number);
-  let html='<div class="sel-label">'+sm+"月"+sd+"日"+(selected===todayKey?"（今日）":"")+"</div>";
+  let html='<div class="sel-label">'+sm+"月"+sd+"日"+"</div>";
   ACTS.forEach(a=>{ html+='<div class="sumitem">'+mk(a.color)+(counts[a.id]||0)+"日</div>"; });
   html+='<div class="sumitem" style="font-weight:700;color:var(--fg);margin-left:auto">total '+totalDays+"日</div>";
   document.getElementById("selrow").innerHTML=html;
