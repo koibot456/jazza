@@ -41,15 +41,13 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hi
 .day b{position:absolute;top:2px;left:4px;font-size:12px;font-weight:700;z-index:2;line-height:1}
 .day.today b{text-decoration:underline}
 .day.sel{outline:2px solid var(--fg);outline-offset:-2px}
-.sel-row{display:flex;flex-wrap:wrap;align-items:center;gap:1px 2px;margin:0;flex-shrink:0}
-.sel-label{font-size:20px;font-weight:700;margin-right:0mpx;
-  display:inline-block;
-  transform:scaleX(0.8);         /* 横幅を80%に縮める（数値を小さくするほど細くなる） */
-  transform-origin:left center;  /* 左端を基準に縮める */}
-.sumitem{display:flex;align-items:center;font-size:20px;
-  transform:scaleX(0.8);         /* 横幅を80%に縮める */
-  transform-origin:left center;}
-  
+.sel-row{display:flex;flex-wrap:wrap;align-items:center;gap:1px 6px;margin:0;flex-shrink:0}
+.cw.lab{min-width:calc(4ch + 2em)}
+.cw.cnt{min-width:calc(2ch + 1em)}
+.cw .n{display:inline-block;min-width:2ch;text-align:right}
+.cw{display:inline-block;transform:scaleX(.5);transform-origin:left center;white-space:nowrap}
+.sel-label{font-size:60px;font-weight:700;margin-right:4px}
+.sumitem{display:flex;align-items:center;font-size:60px}
 .mk{position:relative;display:inline-block;width:24px;height:24px;margin-right:6px;border-radius:6px;overflow:hidden;flex-shrink:0}
 .acts{display:flex;gap:6px;flex-shrink:0;width:100%;max-width:480px;box-sizing:border-box;padding:4px 10px 3px}
 .act{border:2px solid;border-radius:8px;padding:20px 0;font-size:12px;font-weight:700;cursor:pointer;background:transparent;white-space:nowrap;min-width:0}
@@ -62,23 +60,23 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hi
 .legend div{display:flex;align-items:center}
 .legend .mk{width:12px;height:12px;margin-right:3px;border-radius:3px}
 .plotwrap{display:flex;gap:6px;flex:1;min-height:0}
-.axis{height:auto;display:flex;flex-direction:column;justify-content:space-between;font-size:10px;color:var(--sub);text-align:right;width:20px;line-height:1}
-.plot{flex:1;position:relative;height:auto;min-height:0;display:flex;align-items:flex-end;border-bottom:1px solid var(--sub);gap:4px}
+.scroller{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scroller::-webkit-scrollbar{display:none}
+.inner{height:100%;display:flex;flex-direction:column;min-width:100%}
+.axis{height:auto;padding-bottom:24px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;font-size:10px;color:var(--sub);text-align:right;width:20px;line-height:1}
+.plot{flex:1;position:relative;height:auto;min-height:0;display:flex;align-items:flex-end;border-bottom:1px solid var(--sub);gap:2px}
 .plot .gl{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--cell)}
 .grp{flex:1;display:flex;align-items:flex-end;gap:1px;height:100%;position:relative;z-index:1}
 .grp i{flex:1;border-radius:2px 2px 0 0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
-.mlabels{display:flex;flex-shrink:0;margin:6px 0 0 26px;font-size:11px;color:var(--sub);gap:4px}
-.mlabels span{flex:1;text-align:center}
-.ytot{display:flex;flex-shrink:0;flex-wrap:nowrap;gap:6px 10px;margin:14px 0 10px;font-size:clamp(11px,3.2vw,22px);font-weight:700;align-items:center;overflow:hidden}
-.ytot > div{
-  display:inline-flex !important;
-  align-items:center;
-  transform:scaleX(1.0);
-  transform-origin:left center;
-}
+.mlabels{display:flex;flex-shrink:0;height:18px;margin:6px 0 0;font-size:11px;color:var(--sub);gap:2px}
+.mlabels span{flex:1;min-width:0;text-align:center;white-space:nowrap}
+.mlabels.dense{font-size:9px}
+.ytot{display:flex;flex-shrink:0;flex-wrap:nowrap;gap:6px 10px;margin:14px 0 10px;font-size:clamp(11px,3.2vw,22px);font-weight:700;align-items:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.ytot::-webkit-scrollbar{display:none}
 .ytot div{display:flex;align-items:center;white-space:nowrap}
 .ytot .mk{width:clamp(14px,3.8vw,26px);height:clamp(14px,3.8vw,26px);margin-right:5px;border-radius:6px;flex-shrink:0}
-.rlabel{flex-shrink:0;font-size:clamp(11px,3.2vw,22px);font-weight:700;margin:0 0 10px;white-space:nowrap;overflow:hidden}
+.rlabel{flex-shrink:0;font-size:clamp(11px,3.2vw,22px);font-weight:700;margin:0 0 10px;white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.rlabel::-webkit-scrollbar{display:none}
 .tabs{flex-shrink:0;display:flex;flex-direction:column;align-items:center;background:var(--bg);border-top:1px solid var(--cell);padding-bottom:env(safe-area-inset-bottom,0px)}
 .tabs .in{display:flex;width:100%;max-width:480px;gap:8px;padding:1px 8px}
 .tabs button{flex:1;padding:20px 0;border:2px solid var(--cell);border-radius:10px;background:transparent;color:var(--fg);font-weight:700;font-size:13px;cursor:pointer}
@@ -108,9 +106,13 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hi
     <div class="legend" id="legend"></div>
     <div class="plotwrap">
       <div class="axis" id="axis"></div>
-      <div class="plot" id="plot"></div>
+      <div class="scroller" id="scroller">
+        <div class="inner" id="inner">
+          <div class="plot" id="plot"></div>
+          <div class="mlabels" id="mlabels"></div>
+        </div>
+      </div>
     </div>
-    <div class="mlabels" id="mlabels"></div>
     <div class="ytot" id="ytot"></div>
     <div class="rlabel" id="rlabel"></div>
   </section>
@@ -250,9 +252,9 @@ function render(){
   const counts=countsForMonth(y,m);
   const totalDays=(counts.jazzercise||0)+(counts.pt||0);
   const [,sm,sd]=selected.split("-").map(Number);
-  let html='<div class="sel-label">'+sm+"月"+sd+"日"+"</div>";
-  ACTS.forEach(a=>{ html+='<div class="sumitem">'+mk(a.color)+(counts[a.id]||0)+"日</div>"; });
-  html+='<div class="sumitem" style="font-weight:700;color:var(--fg);margin-left:auto">total '+totalDays+"日</div>";
+  let html='<div class="sel-label"><span class="cw lab">'+sm+"月"+sd+"日</span></div>";
+  ACTS.forEach(a=>{ html+='<div class="sumitem">'+mk(a.color)+'<span class="cw cnt">'+(counts[a.id]||0)+"日</span></div>"; });
+  html+='<div class="sumitem" style="font-weight:700;color:var(--fg);margin-left:auto"><span class="cw">total <span class="n">'+totalDays+"</span>日</span></div>";
   document.getElementById("selrow").innerHTML=html;
 
   const acts=document.getElementById("acts"); acts.innerHTML="";
@@ -312,7 +314,9 @@ function render(){
     document.getElementById("axis").innerHTML='<span>'+axisMax+'</span><span>'+axisMax/2+'</span><span>0</span>';
     document.getElementById("plot").innerHTML='<div class="gl" style="top:0"></div><div class="gl" style="top:50%"></div>'
       +data.map(o=>'<div class="grp">'+ACTS.map(a=>'<i style="height:'+(o[a.id]/axisMax*100)+'%;background:'+a.color+'"></i>').join("")+'</div>').join("");
-    document.getElementById("mlabels").innerHTML=months.map(m=>'<span>'+m.label+'</span>').join("");
+    const ml=document.getElementById("mlabels");
+    ml.className=chartRange==="year"?"mlabels":"mlabels dense";
+    ml.innerHTML=months.map(m=>'<span>'+(chartRange==="year"?m.label:(m.m+1))+'</span>').join("");
 
     const jazzTotal=data.reduce((s,o)=>s+o.jazzercise,0);
     const ptTotal=data.reduce((s,o)=>s+o.pt,0);
@@ -337,7 +341,24 @@ function render(){
   document.getElementById("chartTab").hidden=tab!=="chart";
   document.getElementById("tabCal").className=tab==="cal"?"on":"";
   document.getElementById("tabChart").className=tab==="chart"?"on":"";
+  fitSummary();
+  fitChart();
 }
+// 文字の幅だけを0.5倍にする（高さはそのまま）。縮んだ分の横幅は、表示された後に測って詰める
+function fitSummary(){
+  if(tab!=="cal") return;
+  document.querySelectorAll("#selrow .cw").forEach(el=>{ el.style.marginRight="0"; });
+  document.querySelectorAll("#selrow .cw").forEach(el=>{ el.style.marginRight=(-el.offsetWidth*0.5)+"px"; });
+}
+function fitChart(){
+  const sc=document.getElementById("scroller"), inner=document.getElementById("inner");
+  if(!sc||!inner||tab!=="chart") return;
+  const n=getChartMonths().length;
+  const minSlot=10; // 1か月あたりの最小幅(px)
+  const need=n*minSlot;
+  inner.style.width=(n>0&&need>sc.clientWidth)?need+"px":"100%";
+}
+window.addEventListener("resize",fitChart);
 function shift(dir){
   active=new Set();
   cur=tab==="cal"?new Date(cur.getFullYear(),cur.getMonth()+dir,1):new Date(cur.getFullYear()+dir,cur.getMonth(),1);
